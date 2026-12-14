@@ -1,0 +1,34 @@
+name: Render Reel cover
+on:
+  push:
+    paths:
+      - '.github/workflows/cover-render.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python -m pip install pillow
+          mkdir -p covers
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          im=Image.new('RGB',(1080,1920),'#F8EEDF')
+          d=ImageDraw.Draw(im)
+          def font(s): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
+          d.rounded_rectangle((65,340,1015,1510),radius=65,fill='#123F40')
+          d.text((105,430),'ARTELLI DIGITAL',font=font(48),fill='#F8EEDF')
+          d.text((105,590),'THE WEBSITE TEST',font=font(48),fill='#FFB36B')
+          for i,line in enumerate(['Does your','website pass','the 5-second','test?']):
+              d.text((105,730+i*112),line,font=font(85),fill='#FFFFFF')
+          d.text((105,1280),'Turn visits into enquiries.',font=font(43),fill='#FFB36B')
+          d.text((105,1600),'artellidigital.com',font=font(50),fill='#123F40')
+          im.save('covers/website-test.jpg',quality=94)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add covers
+          git diff --cached --quiet || (git commit -m 'Render branded website cover' && git push)
