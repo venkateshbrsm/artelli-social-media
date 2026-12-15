@@ -1,0 +1,62 @@
+name: Render qualified leads Reel
+on:
+  push:
+    paths: ['.github/workflows/qualified-leads-reel.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install pillow numpy
+          mkdir -p covers reels
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import numpy as np, wave, subprocess, math
+          W,H=720,1280
+          scenes=[['More leads?','Not always better.'],['100 enquiries','can still mean','zero customers.'],['01  ASK','Who is your ideal','customer?'],['02  FILTER','Ask about needs,','budget and timing.'],['03  MEASURE','Track qualified leads,','not just clicks.'],['Better leads.','Better conversations.'],['ARTELLI DIGITAL','DM LEADS','artellidigital.com','info@artellidigital.com','+91 7760111184']]
+          ends=[4,8,13,18,23,26,30]
+          def font(s): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
+          def frame(i,t,cover=False):
+              im=Image.new('RGB',(W,H),'#F8EEDF'); d=ImageDraw.Draw(im)
+              d.rounded_rectangle((35,160,685,1120),radius=42,fill='#123F40')
+              d.text((65,205),'ARTELLI DIGITAL',font=font(29),fill='#F8EEDF')
+              d.rounded_rectangle((65,270,65+max(4,int(590*min(t/30,1))),278),radius=4,fill='#FFB36B')
+              start=0 if i==0 else ends[i-1]
+              lines=['MORE LEADS?','GET BETTER','LEADS INSTEAD.'] if cover else scenes[i]
+              for j,line in enumerate(lines):
+                  size=55 if i<6 else 35
+                  while d.textlength(line,font=font(size))>590: size-=1
+                  y=420+j*90+int(25*max(0,1-(t-start)*4))
+                  d.text((65,y),line,font=font(size),fill='#FFB36B' if j==len(lines)-1 else 'white')
+              if i<6:
+                  for k in range(3):
+                      x=65+k*190; h=35+int(65*(.5+.5*math.sin(t*3+k)))
+                      d.rounded_rectangle((x,930-h,x+145,930),radius=12,fill='#FFB36B' if k==i%3 else '#367575')
+              d.text((65,1030),'SMARTER MARKETING',font=font(25),fill='#F8EEDF')
+              return im
+          frame(0,2,True).resize((1080,1920)).save('covers/qualified-leads-20261215.jpg',quality=94)
+          sr=44100; t=np.arange(sr*30)/sr; a=np.zeros_like(t)
+          for k in range(60):
+              ix=(t>=k*.5)&(t<(k+1)*.5); u=t[ix]-k*.5
+              f=[261.63,329.63,392,293.66,220,329.63,349.23,293.66][k%8]
+              a[ix]=.12*np.sin(2*np.pi*f*u)*np.exp(-5*u)+.14*np.sin(2*np.pi*(65*u+2*(1-np.exp(-35*u))))*np.exp(-15*u)+.04*np.sin(2*np.pi*2*f*u)*np.exp(-7*u)
+          a*=np.minimum(1,np.minimum(t*8,(30-t)*5))
+          with wave.open('/tmp/music.wav','wb') as w:
+              w.setparams((1,2,sr,0,'NONE','not compressed')); w.writeframes((a*32767).astype('<i2').tobytes())
+          p=subprocess.Popen(['ffmpeg','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','720x1280','-framerate','24','-i','-','-i','/tmp/music.wav','-c:v','libx264','-preset','fast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest','reels/qualified-leads-20261215.mp4'],stdin=subprocess.PIPE)
+          for n in range(720):
+              t=n/24; i=next(j for j,e in enumerate(ends) if t<e); p.stdin.write(frame(i,t).tobytes())
+          p.stdin.close()
+          assert p.wait()==0
+          PY
+          ffprobe -v error -show_entries format=duration reels/qualified-leads-20261215.mp4
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add covers/qualified-leads-20261215.jpg reels/qualified-leads-20261215.mp4
+          git diff --cached --quiet || (git commit -m 'Render qualified leads media' && git push)
