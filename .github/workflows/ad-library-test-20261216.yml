@@ -1,0 +1,83 @@
+name: Render ad library tutorial
+on:
+  push:
+    paths: ['.github/workflows/ad-library-test-20261216.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install pillow numpy
+          mkdir -p covers reels
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import numpy as np, wave, subprocess, math
+          W,H=720,1280
+          scenes=[['Want to see what ads','your competitors run?'],['Meta has a free tool','called Ad Library.'],['Visit facebook.com/ads/library','and select your country.'],['Choose All ads and search','for a competitor by name.'],['Look at their offers, images','and calls to action.'],['Use these ideas for inspiration.','Do not copy their ads.']]
+          ends=[6,12,20,28,36,43]
+          def font(s): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
+          def frame(i,t):
+              im=Image.new('RGB',(W,H),'#F8EEDF'); d=ImageDraw.Draw(im)
+              d.rectangle((0,0,W,H),fill='#182D48')
+              d.text((55,130),'ARTELLI DIGITAL',font=font(27),fill='#FFCB80')
+              for j,line in enumerate(scenes[i]):
+                  size=46
+                  while d.textlength(line,font=font(size))>610: size-=1
+                  d.text((55,205+j*65),line,font=font(size),fill='white')
+              d.rounded_rectangle((55,390,665,990),radius=28,fill='#FFF7EB')
+              d.text((85,420),'Illustrative walkthrough',font=font(25),fill='#182D48')
+              def field(y,label):
+                  d.rounded_rectangle((85,y,635,y+76),radius=12,outline='#52708B',width=3)
+                  d.text((105,y+20),label,font=font(27),fill='#182D48')
+              if i==0:
+                  for k in range(2):
+                      x=85+k*280
+                      d.rounded_rectangle((x,510,x+255,850),radius=18,fill='#DCE8F4')
+                      d.rectangle((x+15,535,x+240,680),fill=['#D58B55','#52708B'][k])
+                      d.text((x+20,705),['Cake offer','Free delivery'][k],font=font(24),fill='#182D48')
+                  x=100+int(240*(1+math.sin(t*2))/2)
+                  d.ellipse((x,880,x+30,910),fill='#D58B55')
+              elif i in (1,2,3):
+                  d.text((85,490),'Meta Ad Library',font=font(40),fill='#182D48')
+                  field(570,'Country: India' if i>=2 else 'Select country')
+                  field(670,'Category: All ads' if i>=3 else 'Select category')
+                  field(770,'Example Bakery' if i>=3 else 'Search advertiser')
+                  y=[570,570,770][i-1]
+                  d.rounded_rectangle((80,y-5,640,y+81),radius=14,outline='#D58B55',width=5+int(2*math.sin(t*5)))
+              else:
+                  d.rounded_rectangle((85,505,635,910),radius=18,fill='#DCE8F4')
+                  d.rectangle((110,535,610,680),fill='#D58B55')
+                  d.text((135,575),'Birthday cake offer',font=font(36),fill='#182D48')
+                  d.text((115,710),'Custom cakes for your party',font=font(28),fill='#182D48')
+                  d.rounded_rectangle((115,780,605,855),radius=12,fill='#182D48')
+                  d.text((140,800),'Order now',font=font(30),fill='white')
+                  y=535 if int(t)%3==0 else (710 if int(t)%3==1 else 780)
+                  d.rounded_rectangle((105,y-5,615,y+65),radius=10,outline='#F1A04A',width=5)
+              d.text((55,1050),'artellidigital.com',font=font(30),fill='#FFCB80')
+              d.rectangle((55,1110,55+int(610*t/43),1118),fill='#FFCB80')
+              return im
+          frame(0,1).resize((1080,1920)).save('covers/ad-library-test-20261216.jpg',quality=94)
+          sr=44100; t=np.arange(sr*43)/sr; a=np.zeros_like(t)
+          for k in range(86):
+              ix=(t>=k*.5)&(t<(k+1)*.5); u=t[ix]-k*.5
+              f=[220,261.63,329.63,293.66][k%4]
+              a[ix]=.14*np.sin(2*np.pi*f*u)*np.exp(-5*u)+.12*np.sin(2*np.pi*(65*u+2*(1-np.exp(-35*u))))*np.exp(-15*u)+.035*np.sin(2*np.pi*2*f*u)*np.exp(-7*u)
+          with wave.open('/tmp/music.wav','wb') as w:
+              w.setparams((1,2,sr,0,'NONE','not compressed')); w.writeframes((a*32767).astype('<i2').tobytes())
+          p=subprocess.Popen(['ffmpeg','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','720x1280','-framerate','24','-i','-','-i','/tmp/music.wav','-c:v','libx264','-preset','fast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest','reels/ad-library-test-20261216.mp4'],stdin=subprocess.PIPE)
+          for n in range(1032):
+              t=n/24; i=next(j for j,e in enumerate(ends) if t<e); p.stdin.write(frame(i,t).tobytes())
+          p.stdin.close()
+          assert p.wait()==0
+          PY
+          ffprobe -v error -show_entries format=duration reels/ad-library-test-20261216.mp4
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add covers/ad-library-test-20261216.jpg reels/ad-library-test-20261216.mp4
+          git diff --cached --quiet || (git commit -m 'Render customer enquiries media' && git push)
