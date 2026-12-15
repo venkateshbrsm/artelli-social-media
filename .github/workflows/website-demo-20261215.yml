@@ -1,0 +1,67 @@
+name: Render website visual demo
+on:
+  push:
+    paths: ['.github/workflows/website-demo-20261215.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install pillow numpy
+          mkdir -p covers reels
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import numpy as np, wave, subprocess, math
+          W,H=720,1280
+          scenes=[['Would you buy','from this website?'],['No clear offer.','No contact button.'],['Now compare this.','Clear offer. Easy contact.'],['Test your website today.','Save this checklist.']]
+          ends=[6,12,19,25]
+          def font(s): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
+          def frame(i,t):
+              im=Image.new('RGB',(W,H),'#F8EEDF'); d=ImageDraw.Draw(im)
+              d.rectangle((0,0,W,H),fill='#101B36')
+              d.text((60,150),'ARTELLI DIGITAL',font=font(28),fill='#72E6F5')
+              for j,line in enumerate(scenes[i]):
+                  size=48
+                  while d.textlength(line,font=font(size))>600: size-=1
+                  d.text((60,235+j*62),line,font=font(size),fill='white')
+              d.rounded_rectangle((80,410,640,990),radius=24,fill='#F4F7FF')
+              d.rectangle((80,410,640,470),fill='#387BFF')
+              d.text((105,425),'example business',font=font(24),fill='white')
+              if i<2:
+                  for j in range(5):
+                      d.rectangle((115,520+j*55,560-j*25,537+j*55),fill='#B8C1D2')
+                  d.text((115,850),'Where do I call?',font=font(32),fill='#B23B45')
+              else:
+                  d.text((115,520),'Fresh cakes',font=font(45),fill='#101B36')
+                  d.text((115,585),'Made to order',font=font(32),fill='#101B36')
+                  d.rounded_rectangle((115,665,600,760),radius=18,fill='#167A58')
+                  d.text((150,690),'Order on WhatsApp',font=font(32),fill='white')
+                  d.text((115,825),'Clear. Simple. Useful.',font=font(30),fill='#101B36')
+              d.text((60,1040),'artellidigital.com',font=font(30),fill='#72E6F5')
+              d.rectangle((60,1100,60+int(600*t/25),1108),fill='#72E6F5')
+              return im
+          frame(0,2).resize((1080,1920)).save('covers/website-demo-20261215.jpg',quality=94)
+          sr=44100; t=np.arange(sr*25)/sr; a=np.zeros_like(t)
+          for k in range(50):
+              ix=(t>=k*.5)&(t<(k+1)*.5); u=t[ix]-k*.5
+              f=[220,261.63,329.63,293.66][k%4]
+              a[ix]=.14*np.sin(2*np.pi*f*u)*np.exp(-5*u)+.12*np.sin(2*np.pi*(65*u+2*(1-np.exp(-35*u))))*np.exp(-15*u)+.035*np.sin(2*np.pi*2*f*u)*np.exp(-7*u)
+          with wave.open('/tmp/music.wav','wb') as w:
+              w.setparams((1,2,sr,0,'NONE','not compressed')); w.writeframes((a*32767).astype('<i2').tobytes())
+          p=subprocess.Popen(['ffmpeg','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','720x1280','-framerate','24','-i','-','-i','/tmp/music.wav','-c:v','libx264','-preset','fast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest','reels/website-demo-20261215.mp4'],stdin=subprocess.PIPE)
+          for n in range(600):
+              t=n/24; i=next(j for j,e in enumerate(ends) if t<e); p.stdin.write(frame(i,t).tobytes())
+          p.stdin.close()
+          assert p.wait()==0
+          PY
+          ffprobe -v error -show_entries format=duration reels/website-demo-20261215.mp4
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add covers/website-demo-20261215.jpg reels/website-demo-20261215.mp4
+          git diff --cached --quiet || (git commit -m 'Render customer enquiries media' && git push)
