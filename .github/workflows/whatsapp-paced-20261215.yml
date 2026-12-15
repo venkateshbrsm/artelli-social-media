@@ -1,0 +1,76 @@
+name: Render dynamic WhatsApp demo
+on:
+  push:
+    paths: ['.github/workflows/whatsapp-paced-20261215.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install pillow numpy
+          mkdir -p covers reels
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import numpy as np, wave, subprocess, math
+          W,H=720,1280
+          scenes=[['Missed enquiries?'],['A customer messages.'],['Still no reply.'],['Send an instant reply.'],['Keep the conversation going.'],['Save this business tip.']]
+          ends=[2,5,9,13,17,20]
+          def font(s): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
+          def frame(i,t):
+              im=Image.new('RGB',(W,H),'#F8EEDF'); d=ImageDraw.Draw(im)
+              d.rectangle((0,0,W,H),fill='#FFF0DE')
+              d.text((55,140),'ARTELLI DIGITAL',font=font(28),fill='#633C32')
+              for j,line in enumerate(scenes[i]):
+                  size=55
+                  while d.textlength(line,font=font(size))>610: size-=1
+                  d.text((55,220+j*65),line,font=font(size),fill='#392C42')
+              d.rounded_rectangle((95,365,625,1010),radius=40,fill='#392C42')
+              d.rounded_rectangle((112,385,608,990),radius=27,fill='#FAFAF5')
+              d.rectangle((112,420,608,490),fill='#167A58')
+              d.text((140,438),'Customer chat',font=font(30),fill='white')
+              def bubble(y,lines,reply=False):
+                  x=220 if reply else 135
+                  d.rounded_rectangle((x,y,580 if reply else 505,y+105),radius=18,fill='#CDEBD5' if reply else '#E5E2ED')
+                  for j,line in enumerate(lines): d.text((x+15,y+14+j*35),line,font=font(26),fill='#392C42')
+              if i==0:
+                  r=38+int(8*math.sin(t*7))
+                  d.ellipse((360-r,700-r,360+r,700+r),fill='#D34F48')
+                  d.text((348,675),'!',font=font(45),fill='white')
+              else:
+                  bubble(520,['Hi! Is this','available?'])
+                  if i==2:
+                      d.text((145,690),'Waiting for reply...',font=font(29),fill='#B23B45')
+                      d.arc((310,760,410,860),int(t*160)%360,int(t*160)%360+250,fill='#D34F48',width=9)
+                  if i>=3:
+                      bubble(660,['Yes! How can','we help?'],True)
+                      if t>=11: d.text((470,780),'Sent',font=font(24),fill='#167A58')
+                  if i>=4:
+                      bubble(815,['Please share','the details.'])
+              d.text((55,1050),'artellidigital.com',font=font(30),fill='#633C32')
+              d.rectangle((55,1110,55+int(610*t/20),1118),fill='#D96C45')
+              return im
+          frame(0,1).resize((1080,1920)).save('covers/whatsapp-paced-20261215.jpg',quality=94)
+          sr=44100; t=np.arange(sr*20)/sr; a=np.zeros_like(t)
+          for k in range(40):
+              ix=(t>=k*.5)&(t<(k+1)*.5); u=t[ix]-k*.5
+              f=[220,261.63,329.63,293.66][k%4]
+              a[ix]=.14*np.sin(2*np.pi*f*u)*np.exp(-5*u)+.12*np.sin(2*np.pi*(65*u+2*(1-np.exp(-35*u))))*np.exp(-15*u)+.035*np.sin(2*np.pi*2*f*u)*np.exp(-7*u)
+          with wave.open('/tmp/music.wav','wb') as w:
+              w.setparams((1,2,sr,0,'NONE','not compressed')); w.writeframes((a*32767).astype('<i2').tobytes())
+          p=subprocess.Popen(['ffmpeg','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','720x1280','-framerate','24','-i','-','-i','/tmp/music.wav','-c:v','libx264','-preset','fast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest','reels/whatsapp-paced-20261215.mp4'],stdin=subprocess.PIPE)
+          for n in range(480):
+              t=n/24; i=next(j for j,e in enumerate(ends) if t<e); p.stdin.write(frame(i,t).tobytes())
+          p.stdin.close()
+          assert p.wait()==0
+          PY
+          ffprobe -v error -show_entries format=duration reels/whatsapp-paced-20261215.mp4
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add covers/whatsapp-paced-20261215.jpg reels/whatsapp-paced-20261215.mp4
+          git diff --cached --quiet || (git commit -m 'Render customer enquiries media' && git push)
