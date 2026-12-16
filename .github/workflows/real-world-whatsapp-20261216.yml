@@ -1,0 +1,60 @@
+name: Real footage WhatsApp tutorial
+on:
+  push:
+    paths: ['.github/workflows/real-world-whatsapp-20261216.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install pillow numpy
+          mkdir -p reels covers
+          curl --fail --location --max-time 120 'https://www.pexels.com/download/video/7125838/' -o /tmp/a.mp4
+          curl --fail --location --max-time 120 'https://www.pexels.com/download/video/5742564/' -o /tmp/b.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height /tmp/a.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height /tmp/b.mp4
+          python - <<'PY'
+          from PIL import Image,ImageDraw,ImageFont
+          import numpy as np, wave, subprocess as sp
+          W,H=720,1280
+          def font(s): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
+          scenes=[(5,'Too many customer messages?','Try these WhatsApp Business tools.'),(8,'Tools > Greeting message','Welcome new customers automatically.'),(8,'Tools > Away message','Set your hours and say when you will reply.'),(8,'Tools > Quick replies','Save /price. Type / in chat, select and send.'),(5,'Less repetitive typing.','More time for your business.')]
+          for i,(dur,head,body) in enumerate(scenes):
+              im=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(im)
+              d.rounded_rectangle((45,665,675,1080),radius=28,fill=(15,39,35,235))
+              d.text((75,695),'ARTELLI DIGITAL',font=font(25),fill='#BCE9C8')
+              y=755
+              for txt,size in [(head,42),(body,34)]:
+                  line=''
+                  for word in txt.split():
+                      if d.textlength((line+' '+word).strip(),font=font(size))>550:
+                          d.text((75,y),line,font=font(size),fill='white'); y+=size+12; line=word
+                      else: line=(line+' '+word).strip()
+                  d.text((75,y),line,font=font(size),fill='white'); y+=size+35
+              im.save(f'/tmp/o{i}.png')
+              sp.run(['ffmpeg','-y','-v','error','-stream_loop','-1','-i','/tmp/a.mp4' if i%2==0 else '/tmp/b.mp4','-i',f'/tmp/o{i}.png','-filter_complex','[0:v]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1,fps=24[v];[v][1:v]overlay=0:0','-t',str(dur),'-an','-c:v','libx264','-pix_fmt','yuv420p',f'/tmp/s{i}.mp4'],check=True)
+          im=Image.new('RGB',(W,H),'#102E29'); d=ImageDraw.Draw(im)
+          for y,txt,size in [(350,'ARTELLI DIGITAL',52),(440,'Your Digital Growth Partner',30),(580,'artellidigital.com',38),(670,'info@artellidigital.com',34),(760,'+91 7760111184',40)]:
+              d.text((360,y),txt,font=font(size),fill='white',anchor='mm')
+          im.save('/tmp/end.png')
+          sp.run(['ffmpeg','-y','-v','error','-loop','1','-i','/tmp/end.png','-t','6','-r','24','-c:v','libx264','-pix_fmt','yuv420p','/tmp/s5.mp4'],check=True)
+          open('/tmp/list','w').write(''.join("file '/tmp/s%d.mp4'\n"%i for i in range(6)))
+          sr=44100;t=np.arange(sr*40)/sr;a=np.zeros_like(t)
+          for k in range(80):
+              ix=(t>=k*.5)&(t<(k+1)*.5);u=t[ix]-k*.5;f=[220,261.63,329.63,293.66][k%4];a[ix]=.12*np.sin(2*np.pi*f*u)*np.exp(-5*u)
+          with wave.open('/tmp/music.wav','wb') as w:
+              w.setparams((1,2,sr,0,'NONE','not compressed'));w.writeframes((a*32767).astype('<i2').tobytes())
+          sp.run(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i','/tmp/list','-i','/tmp/music.wav','-c:v','copy','-c:a','aac','-movflags','+faststart','-shortest','reels/real-world-whatsapp-20261216.mp4'],check=True)
+          sp.run(['ffmpeg','-y','-v','error','-ss','1','-i','/tmp/s0.mp4','-frames:v','1','covers/real-world-whatsapp-20261216.jpg'],check=True)
+          PY
+          ffprobe -v error -show_entries format=duration reels/real-world-whatsapp-20261216.mp4
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add reels/real-world-whatsapp-20261216.mp4 covers/real-world-whatsapp-20261216.jpg
+          git commit -m 'Render licensed stock footage WhatsApp tutorial' && git push
