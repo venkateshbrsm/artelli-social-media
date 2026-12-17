@@ -1,0 +1,56 @@
+name: Render bakery order form Reel
+on:
+  push:
+    paths: ['.github/workflows/google-forms-20261217.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install pillow numpy
+          mkdir -p covers reels
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import numpy as np, wave, subprocess, math
+          W,H=720,1280
+          scenes=[['Lost cake orders?','Chats get buried.'],['Open forms.google.com','Choose Blank form.'],['Ask for cake flavour,','weight and delivery date.'],['Tap Publish. Allow','anyone with the link.'],['Copy responder link.','Send it on WhatsApp.'],['Open Responses.','Tap Link to Sheets.'],['Every request appears','in one private sheet.','Confirm orders yourself.'],['ARTELLI DIGITAL','artellidigital.com','info@artellidigital.com','+91 7760111184']]
+          ends=[3,8,13,18,23,28,35,41]
+          def font(s): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
+          def frame(i,t):
+              im=Image.new('RGB',(W,H),'#F4E7D4'); d=ImageDraw.Draw(im)
+              d.rectangle((0,0,720,1280),fill='#49251C')
+              d.text((65,205),'ARTELLI DIGITAL',font=font(29),fill='#F4E7D4')
+              d.rounded_rectangle((65,270,65+int(590*min(t/41,1)),278),radius=4,fill='#FFD18A')
+              start=0 if i==0 else ends[i-1]
+              for j,line in enumerate(scenes[i]):
+                  size=55 if i<7 else 35
+                  while d.textlength(line,font=font(size))>590: size-=1
+                  y=440+j*90+int(25*max(0,1-(t-start)*4))
+                  d.text((65,y),line,font=font(size),fill='#FFD18A' if j==len(scenes[i])-1 else 'white')
+              d.text((65,990),'BAKERY ORDER GUIDE',font=font(25),fill='#F4E7D4')
+              return im
+          frame(0,1).resize((1080,1920)).save('covers/google-forms-20261217.jpg',quality=94)
+          sr=44100; t=np.arange(sr*41)/sr; a=np.zeros_like(t)
+          for k in range(82):
+              ix=(t>=k*.5)&(t<(k+1)*.5); u=t[ix]-k*.5
+              f=[220,261.63,329.63,293.66][k%4]
+              a[ix]=.14*np.sin(2*np.pi*f*u)*np.exp(-5*u)+.12*np.sin(2*np.pi*(65*u+2*(1-np.exp(-35*u))))*np.exp(-15*u)+.035*np.sin(2*np.pi*2*f*u)*np.exp(-7*u)
+          with wave.open('/tmp/music.wav','wb') as w:
+              w.setparams((1,2,sr,0,'NONE','not compressed')); w.writeframes((a*32767).astype('<i2').tobytes())
+          p=subprocess.Popen(['ffmpeg','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','720x1280','-framerate','24','-i','-','-i','/tmp/music.wav','-c:v','libx264','-preset','fast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest','reels/google-forms-20261217.mp4'],stdin=subprocess.PIPE)
+          for n in range(984):
+              t=n/24; i=next(j for j,e in enumerate(ends) if t<e); p.stdin.write(frame(i,t).tobytes())
+          p.stdin.close()
+          assert p.wait()==0
+          PY
+          ffprobe -v error -show_entries format=duration reels/google-forms-20261217.mp4
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add covers/google-forms-20261217.jpg reels/google-forms-20261217.mp4
+          git diff --cached --quiet || (git commit -m 'Render bakery order form media' && git push)
