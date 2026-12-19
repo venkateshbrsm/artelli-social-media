@@ -1,0 +1,21 @@
+name: Render WhatsApp Quick Replies daily Reel
+on:
+  push:
+    paths: ['.github/workflows/whatsapp-quick-replies-20261219.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install pillow numpy
+          python scripts/whatsapp-quick-replies-20261219.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add reels/whatsapp-quick-replies-20261219.mp4 covers/whatsapp-quick-replies-20261219.jpg qc/whatsapp-quick-replies-20261219-contact-sheet.jpg
+          git diff --cached --quiet || (git commit -m 'Render December 19 Quick Replies Reel, cover and decoded QC sheet' && git push)
