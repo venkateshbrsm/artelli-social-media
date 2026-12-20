@@ -1,0 +1,66 @@
+{
+  "topic": "Free website speed test with PageSpeed Insights",
+  "palette": [
+    "#FFF2DF",
+    "#083E3F",
+    "#AD4933"
+  ],
+  "layout": "High-contrast cream editorial cover headline over full-width photo below; rotating full-width photo, dark teal text panel, mock UI and explanatory illustration.",
+  "asset_sources": [
+    "Original generated illustration, fictional cafe scenario, 4 distinct shots, generated 2026-12-20; original schematic UI and diagram."
+  ],
+  "music_source": "New original syncopated marimba-like and bass instrumental synthesised by renderer; no narration, previous motif not reused.",
+  "caption": "Is your website too slow on mobile? Test it free with Google's PageSpeed Insights.\n\n1. Visit pagespeed.web.dev and enter your website address.\n2. Select Mobile and look at the Performance report.\n3. Ask your developer to address the suggested fixes, such as compressing oversized photos if flagged.\n4. Run the test again after changes.\n\nSave this tip and try it on your own website. Realistic AI-generated illustrative scenes and example report; not a real client or measured result.\n\nARTELLI DIGITAL\nartellidigital.com\ninfo@artellidigital.com\n+91 7760111184\n\n#PageSpeedInsights #WebsiteTips #SmallBusinessIndia #WebDevelopment #ArtelliDigital",
+  "review_evidence": {
+    "seven_published_ids": [
+      470144630,
+      470377774,
+      470476469,
+      471044112,
+      472784952,
+      474244846,
+      475662345
+    ],
+    "previous_palettes": "navy/cream/orange twice; forest/pale-green; purple/gold; brown/honey; slate/lime/pearl; plum/pink/ivory. New cream dominant, teal and terracotta distinct.",
+    "previous_cover_hashes": {
+      "real-world-whatsapp-20261216.jpg": "f16016481ddd351a4e58fa9954755e045981f6ee5e1b914a3c15d001f66c315f",
+      "google-profile-20261216.jpg": "4c2d713a48845e6c3f8bed6016bfee12407e71c99627d7036091e9477b99d4c6",
+      "google-forms-20261217.jpg": "1bbb6bd67e3b0ab6bbe6ab51b799bf61e9808c65f048b302c7f3a479d3fd1be2",
+      "ad-library-branded-20261216.jpg": "01e08fd7147888134af657c9815e52aab3673431a763260c9b4012d1a70e100a",
+      "whatsapp-quick-replies-20261219.jpg": "9876d1e348a46bf583b1653eb6ef550f78b64c8107975afc3801663488020111",
+      "ad-library-test-20261216.jpg": "01e08fd7147888134af657c9815e52aab3673431a763260c9b4012d1a70e100a",
+      "google-whatsapp-20261218.jpg": "9a2f4bf2467c62c5d71c9437c2bf2ef1acb5bb8844766d1e51ca6c5d3a7ea0e0"
+    },
+    "frame_review": "All 33 one-second decoded frames inspected; hook photo, owner, laptop/address, mobile report, compression diagram, happy customer, branded finish; clipped text not observed. Main text simplified after first render.",
+    "hold_times": "4,4,5,5,5,4,6 seconds; short stable sentences and distinct scene transitions.",
+    "source": "https://developers.google.com/speed/docs/insights/v5/about",
+    "soundtrack": "Full decode and level inspection, no clipping or silent windows; subjective listening unavailable.",
+    "ai_disclosure": "Caption explicitly discloses generated illustrations, video scenes contain AI label, use instagramData.isAiGenerated=true based on prior successful post payload (verify return).",
+    "actual_remote_render": "GitHub Actions 50622631845 succeeded; fetched exact repository blob 037e93fa6c4915d3169a2004967235cb16d0f955, compared cover hash, and ran strict release test on fetched bytes. Local video encoding hash differed, so remote actual file used for final gate."
+  },
+  "video_sha256": "73140324f603a5e2bc7df2eb7b12cdd9a9efc927df098bf3e54f476e7cb70c1b",
+  "cover_sha256": "f6446ad6125d12b10bb9d0dafef16d1d405fed42744c5a155b4140cbb222e1ae",
+  "visual_beats_seconds": [
+    0,
+    4,
+    8,
+    13,
+    18,
+    23,
+    27
+  ],
+  "closing_start_seconds": 27,
+  "review": {
+    "fresh_palette": true,
+    "distinct_layout": true,
+    "fresh_visual_assets": true,
+    "music_variety": true,
+    "readability": true,
+    "factual_accuracy": true,
+    "meaningful_visual_changes": true,
+    "cover_reviewed": true,
+    "closing_contacts_reviewed": true,
+    "audio_audited": true,
+    "ai_disclosure_checked": true
+  }
+}
