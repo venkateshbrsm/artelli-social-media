@@ -1,0 +1,73 @@
+{
+  "topic": "Bakery unit economics: revenue versus profit",
+  "palette": [
+    "#FFE06A",
+    "#1547B5",
+    "#20282E",
+    "#FFFEF6"
+  ],
+  "layout": "Yellow-dominant cover with full portrait upper area and clean large text lower area; varying framed photographs, cost icons, number-focused panels and checklist.",
+  "asset_sources": [
+    "Fresh fictional bakery scene 2x2 AI-generated photo storyboard, Dec 21 2026; original icon sketches and typography."
+  ],
+  "music_source": "Original newly synthesized alternating chord, piano-like melody, offbeat bass and gentle shaker; no narration.",
+  "caption": "A \u20b9100 sale is NOT \u20b9100 profit. Do you know what each item actually costs your bakery?\n\nIllustrative example for one cake slice:\nSelling price: \u20b9100\nIngredients: \u20b940\nPackaging: \u20b910\nDirect labour: \u20b915\nTotal direct costs: \u20b965\nAmount left: \u20b935 \u2014 before allocating a share of rent, electricity, waste and other costs not already counted.\n\nThese are hypothetical figures, not a real bakery's accounts. Use your actual costs to calculate your own prices and avoid counting expenses twice. Save this simple checklist for your business.\n\nAI-generated illustrative bakery scenes.\n\nARTELLI DIGITAL\nartellidigital.com\ninfo@artellidigital.com\n+91 7760111184\n\n#SmallBusinessIndia #BakeryBusiness #BusinessTips #Pricing #ArtelliDigital",
+  "review_evidence": {
+    "seven_published_ids": [
+      470377774,
+      470476469,
+      471044112,
+      472784952,
+      474244846,
+      475662345,
+      476919462
+    ],
+    "previous_palettes": "navy/cream/orange; forest/pale-green; purple/gold; brown/honey; slate/lime/pearl; plum/pink/ivory; cream/teal/terracotta. Fresh yellow-dominant/cobalt/charcoal substantially distinct.",
+    "cover_comparison": "Visually inspected all seven actual recent published covers and new cover side by side.",
+    "previous_cover_hashes": {
+      "quality-audit/ad-library-branded-20261216.jpg": "01e08fd7147888134af657c9815e52aab3673431a763260c9b4012d1a70e100a",
+      "quality-audit/real-world-whatsapp-20261216.jpg": "f16016481ddd351a4e58fa9954755e045981f6ee5e1b914a3c15d001f66c315f",
+      "quality-audit/google-profile-20261216.jpg": "4c2d713a48845e6c3f8bed6016bfee12407e71c99627d7036091e9477b99d4c6",
+      "quality-audit/google-forms-20261217.jpg": "1bbb6bd67e3b0ab6bbe6ab51b799bf61e9808c65f048b302c7f3a479d3fd1be2",
+      "quality-audit/google-whatsapp-20261218.jpg": "9a2f4bf2467c62c5d71c9437c2bf2ef1acb5bb8844766d1e51ca6c5d3a7ea0e0",
+      "quality-audit/whatsapp-quick-replies-20261219.jpg": "9876d1e348a46bf583b1653eb6ef550f78b64c8107975afc3801663488020111",
+      "qc/pagespeed-20261220-remote-cover.jpg": "f6446ad6125d12b10bb9d0dafef16d1d405fed42744c5a155b4140cbb222e1ae"
+    },
+    "frame_review": "All 37 one-second local decoded frames inspected; corrected initial cover and opening branding which obscured face, simplified checklist text, clarified allocation of shared costs per slice. Closing screen includes exact contact details.",
+    "hold_times": "4,4,4,5,5,5,4,6s; each substantive beat distinct.",
+    "sources": [
+      "https://niesbud.nic.in/e-book/EDP-Handbbook-2023.pdf#page=146",
+      "https://www.ilo.org/sites/default/files/wcmsp5/groups/public/%40ed_emp/%40emp_policy/%40invest/documents/instructionalmaterial/wcms_114978.pdf#page=42"
+    ],
+    "arithmetic": "100-40-10-15=35 before remaining expenses; amounts hypothetical; avoid double-counting.",
+    "soundtrack": "Full technical decode and sound levels; no clipping or silent windows; subjective listening unavailable.",
+    "ai_disclosure": "AI scene label visible and caption disclosure; set Metricool instagramData.isAiGenerated=true and verify response.",
+    "actual_remote_render": "GitHub Actions 50754857270 succeeded; exact video blob 8615ec64f6321d57c79b3e1047fc3c4753fa1bda and cover blob 5c58127dfc5461222ed2370eace02c9401b862b9 fetched and verified; strict gate on those exact files."
+  },
+  "video_sha256": "1d1b7aedcbd5e35548937aca3668e8c791b515acd671b1ba3efa6823c6a9277d",
+  "cover_sha256": "66acff2ff6776f43b86577ddfd11a4120e2b6fa8b95d3ac87ac0c7f435a9d211",
+  "visual_beats_seconds": [
+    0,
+    4,
+    8,
+    12,
+    17,
+    22,
+    27,
+    31
+  ],
+  "closing_start_seconds": 31,
+  "review": {
+    "fresh_palette": true,
+    "distinct_layout": true,
+    "fresh_visual_assets": true,
+    "music_variety": true,
+    "readability": true,
+    "factual_accuracy": true,
+    "meaningful_visual_changes": true,
+    "cover_reviewed": true,
+    "closing_contacts_reviewed": true,
+    "audio_audited": true,
+    "ai_disclosure_checked": true
+  }
+}
