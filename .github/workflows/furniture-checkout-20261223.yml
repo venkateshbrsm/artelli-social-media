@@ -1,0 +1,25 @@
+name: Render and validate furniture checkout Reel (2026-12-23)
+on:
+  push:
+    paths: ['.github/workflows/furniture-checkout-20261223.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install pillow numpy
+          mkdir -p /tmp/furniture-rebuild/{assets,scripts,reels,covers,qc}
+          cp assets/furniture-checkout-20261223.jpg /tmp/furniture-rebuild/assets/
+          cp scripts/furniture-checkout-20261223.py scripts/reel_quality_gate.py /tmp/furniture-rebuild/scripts/
+          cd /tmp/furniture-rebuild
+          python scripts/furniture-checkout-20261223.py
+          python scripts/reel_quality_gate.py reels/furniture-checkout-20261223.mp4 covers/furniture-checkout-20261223.jpg --audit --output qc/rebuild-audit.json --sheet qc/rebuild-sheet.jpg
+      - name: Validate exact reviewed release files without replacing them
+        run: |
+          python scripts/reel_quality_gate.py reels/furniture-checkout-20261223.mp4 covers/furniture-checkout-20261223.jpg --manifest qc/furniture-checkout-20261223-review.json --output /tmp/release-check.json --sheet /tmp/release-sheet.jpg $(for p in qc/furniture-checkout-20261223-prior/*.jpg; do echo --recent-cover "$p"; done)
