@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-23",
+  "topic": "Why shoppers leave at checkout",
+  "status": "scheduled",
+  "user_override": "User requested post now instead of 5 PM; this is the sole Reel for today. Do not create another 5 PM post.",
+  "scheduled_ist": "2026-12-23T11:37:00",
+  "metricool_post_id": 481805969,
+  "uuid": "6108062523845332017",
+  "planner_url": "https://app.metricool.com/planner/calendar?blogId=8772218&openWithPostUuid=6108062523845332017",
+  "auto_publish": true,
+  "cover": "https://static.metricool.com/planner/202612/8772218-file-4238968875170635576.jpeg",
+  "ai_disclosure": true,
+  "commit": "2451b99f65482f2b27f541ae0df399257cfb6a7d",
+  "workflow_run_id": 51262024466,
+  "strict_gate": "PASS",
+  "published_verified": false
+}
