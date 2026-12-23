@@ -1,7 +1,7 @@
 {
   "date": "2026-12-23",
   "topic": "Why shoppers leave at checkout",
-  "status": "scheduled",
+  "status": "PUBLISHED",
   "user_override": "User requested post now instead of 5 PM; this is the sole Reel for today. Do not create another 5 PM post.",
   "scheduled_ist": "2026-12-23T11:37:00",
   "metricool_post_id": 481805969,
@@ -13,5 +13,9 @@
   "commit": "2451b99f65482f2b27f541ae0df399257cfb6a7d",
   "workflow_run_id": 51262024466,
   "strict_gate": "PASS",
-  "published_verified": false
+  "published_verified": true,
+  "verified_ist": "2026-12-23T11:38:21+05:30",
+  "public_url": "https://www.instagram.com/reel/DhR8mf6yCmj/",
+  "analytics_at_verification": "Not yet populated; not zero.",
+  "verification": "Metricool provider status PUBLISHED; exact uploaded media SHA256 matched strict release."
 }
